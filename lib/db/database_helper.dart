@@ -1,0 +1,222 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:path/path.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+import '../models/catatan.dart';
+import '../models/profil.dart';
+
+// Penyimpanan data profil dan catatan.
+//
+// - Android dan iOS: database SQLite (sqflite).
+// - Web, Windows, Linux, macOS: sqflite tidak tersedia, jadi data disimpan
+//   sebagai JSON di shared preferences. Data tetap ada setelah aplikasi
+//   ditutup atau halaman di-refresh.
+class DatabaseHelper {
+  DatabaseHelper._();
+  static final DatabaseHelper instance = DatabaseHelper._();
+  static Database? _db;
+
+  static bool get _pakaiPrefs =>
+      kIsWeb ||
+      (defaultTargetPlatform != TargetPlatform.android &&
+          defaultTargetPlatform != TargetPlatform.iOS);
+
+  // ---------- Penyimpanan cadangan (shared preferences)
+  static const _kProfil = 'store_profil';
+  static const _kCatatan = 'store_catatan';
+  static const _kIdProfil = 'store_id_profil';
+  static const _kIdCatatan = 'store_id_catatan';
+
+  static SharedPreferences? _prefs;
+  static List<Profil>? _profilMem;
+  static List<Catatan>? _catatanMem;
+  static int _idProfil = 1;
+  static int _idCatatan = 1;
+
+  Future<void> _muatPrefs() async {
+    if (_profilMem != null && _catatanMem != null) return;
+    final prefs = _prefs ??= await SharedPreferences.getInstance();
+    _idProfil = prefs.getInt(_kIdProfil) ?? 1;
+    _idCatatan = prefs.getInt(_kIdCatatan) ?? 1;
+    _profilMem = _bacaDaftar(prefs.getString(_kProfil), Profil.fromMap);
+    _catatanMem = _bacaDaftar(prefs.getString(_kCatatan), Catatan.fromMap);
+  }
+
+  static List<T> _bacaDaftar<T>(
+    String? json,
+    T Function(Map<String, dynamic>) dariMap,
+  ) {
+    if (json == null || json.isEmpty) return <T>[];
+    try {
+      final data = jsonDecode(json) as List<dynamic>;
+      return data
+          .map((e) => dariMap(Map<String, dynamic>.from(e as Map)))
+          .toList();
+    } catch (_) {
+      // Data rusak tidak boleh membuat aplikasi gagal dibuka
+      return <T>[];
+    }
+  }
+
+  Future<void> _simpanPrefs() async {
+    final prefs = _prefs ??= await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kProfil,
+      jsonEncode(_profilMem!.map((e) => e.toMap()).toList()),
+    );
+    await prefs.setString(
+      _kCatatan,
+      jsonEncode(_catatanMem!.map((e) => e.toMap()).toList()),
+    );
+    await prefs.setInt(_kIdProfil, _idProfil);
+    await prefs.setInt(_kIdCatatan, _idCatatan);
+  }
+
+  // ---------- SQLite
+  Future<Database> get database async {
+    _db ??= await _buka();
+    return _db!;
+  }
+
+  Future<Database> _buka() async {
+    final path = join(await getDatabasesPath(), 'pantau_bmi.db');
+    return openDatabase(
+      path,
+      version: 2,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE profil(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nama TEXT NOT NULL,
+            gender TEXT NOT NULL,
+            usia INTEGER NOT NULL,
+            tinggi REAL NOT NULL,
+            aktivitas TEXT NOT NULL,
+            program TEXT NOT NULL,
+            intensitas TEXT NOT NULL,
+            target_berat REAL,
+            tanggal_lahir TEXT
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE catatan(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            profil_id INTEGER NOT NULL,
+            tanggal TEXT NOT NULL,
+            berat REAL NOT NULL,
+            tinggi REAL NOT NULL,
+            usia INTEGER NOT NULL,
+            gender TEXT NOT NULL,
+            aktivitas TEXT NOT NULL,
+            bmi REAL NOT NULL,
+            kategori TEXT NOT NULL,
+            bmr INTEGER NOT NULL,
+            kalori INTEGER NOT NULL,
+            jenis TEXT NOT NULL DEFAULT 'dewasa',
+            usia_bulan INTEGER,
+            zscore REAL
+          )
+        ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE profil ADD COLUMN tanggal_lahir TEXT');
+          await db.execute("ALTER TABLE catatan ADD COLUMN jenis TEXT NOT NULL DEFAULT 'dewasa'");
+          await db.execute('ALTER TABLE catatan ADD COLUMN usia_bulan INTEGER');
+          await db.execute('ALTER TABLE catatan ADD COLUMN zscore REAL');
+        }
+      },
+    );
+  }
+
+  // ---------- Profil
+  Future<int> insertProfil(Profil p) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final id = _idProfil++;
+      _profilMem!.add(Profil.fromMap({...p.toMap(), 'id': id}));
+      await _simpanPrefs();
+      return id;
+    }
+    final db = await database;
+    return db.insert('profil', p.toMap());
+  }
+
+  Future<void> updateProfil(Profil p) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final i = _profilMem!.indexWhere((e) => e.id == p.id);
+      if (i >= 0) _profilMem![i] = p;
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    await db.update('profil', p.toMap(), where: 'id = ?', whereArgs: [p.id]);
+  }
+
+  Future<List<Profil>> getProfil() async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      return List<Profil>.from(_profilMem!);
+    }
+    final db = await database;
+    final rows = await db.query('profil', orderBy: 'id ASC');
+    return rows.map((e) => Profil.fromMap(e)).toList();
+  }
+
+  Future<void> deleteProfil(int id) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      _profilMem!.removeWhere((e) => e.id == id);
+      _catatanMem!.removeWhere((e) => e.profilId == id);
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    await db.delete('catatan', where: 'profil_id = ?', whereArgs: [id]);
+    await db.delete('profil', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ---------- Catatan
+  Future<int> insertCatatan(Catatan c) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final id = _idCatatan++;
+      _catatanMem!.add(Catatan.fromMap({...c.toMap(), 'id': id}));
+      await _simpanPrefs();
+      return id;
+    }
+    final db = await database;
+    return db.insert('catatan', c.toMap());
+  }
+
+  // Semua catatan milik satu profil (id terbesar di atas)
+  Future<List<Catatan>> getCatatan(int profilId) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final hasil = _catatanMem!.where((e) => e.profilId == profilId).toList();
+      return hasil.reversed.toList();
+    }
+    final db = await database;
+    final rows = await db.query(
+      'catatan',
+      where: 'profil_id = ?',
+      whereArgs: [profilId],
+      orderBy: 'id DESC',
+    );
+    return rows.map((e) => Catatan.fromMap(e)).toList();
+  }
+
+  Future<void> deleteCatatan(int id) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      _catatanMem!.removeWhere((e) => e.id == id);
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    await db.delete('catatan', where: 'id = ?', whereArgs: [id]);
+  }
+}
