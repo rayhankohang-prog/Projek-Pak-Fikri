@@ -10,6 +10,7 @@ import '../widgets/hover_card.dart';
 import '../widgets/kategori_chip.dart';
 import '../widgets/parallax_header.dart';
 import '../widgets/skeleton.dart';
+import '../theme/app_theme.dart';
 
 // Halaman riwayat catatan milik profil yang sedang aktif
 class DataPage extends StatefulWidget {
@@ -213,7 +214,7 @@ class _DataPageState extends State<DataPage> {
                         : '${fmtInt(c.kalori)} kkal/hari · aktivitas ${c.aktivitas.toLowerCase()}',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
-                      color: Colors.black54,
+                      color: Palet.redup,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -268,7 +269,7 @@ class _DataPageState extends State<DataPage> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               height: 1.5,
-              color: Colors.black54,
+              color: Palet.redup,
             ),
           ),
         ],
@@ -353,7 +354,7 @@ class _FilterHeader extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: const Color(0xFFF4F7F6),
+      color: Palet.latar,
       alignment: Alignment.centerLeft,
       child: child,
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 // Kartu yang naik sedikit dan bayangannya menebal saat di-hover (mouse)
 // atau ditekan (layar sentuh)
@@ -35,10 +36,10 @@ class _HoverCardState extends State<HoverCard> {
           transform: Matrix4.translationValues(0, _aktif ? -4 : 0, 0),
           padding: widget.padding,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Palet.permukaan,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: _aktif ? cs.primary : const Color(0xFFE3E8E7),
+              color: _aktif ? cs.primary : Palet.tepi,
             ),
             boxShadow: [
               BoxShadow(

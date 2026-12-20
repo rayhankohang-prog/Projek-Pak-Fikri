@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../widgets/glass_nav_bar.dart';
+import 'asupan_page.dart';
 import 'beranda_page.dart';
 import 'data_page.dart';
 import 'profile_page.dart';
@@ -15,9 +16,14 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+  // Menu terakhir diingat, supaya tidak kembali ke menu pertama saat tema berganti
+  static int _indexTerakhir = 0;
+  int _index = _indexTerakhir;
 
-  void _ke(int i) => setState(() => _index = i);
+  void _ke(int i) {
+    _indexTerakhir = i;
+    setState(() => _index = i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +38,7 @@ class _HomeShellState extends State<HomeShell> {
           anak
               ? SaranAnakPage(onKeHitung: () => _ke(0))
               : ProgramPage(onKeHitung: () => _ke(0)),
+          const AsupanPage(),
           const ProfilePage(),
         ];
 
@@ -47,6 +54,7 @@ class _HomeShellState extends State<HomeShell> {
               anak
                   ? const GlassNavItem(Icons.favorite_border, 'Saran')
                   : const GlassNavItem(Icons.track_changes, 'Program'),
+              const GlassNavItem(Icons.restaurant_menu, 'Makan'),
               const GlassNavItem(Icons.person_outline, 'Profil'),
             ],
           ),

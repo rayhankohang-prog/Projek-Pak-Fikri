@@ -7,6 +7,7 @@ import '../widgets/bento_card.dart';
 import '../widgets/parallax_header.dart';
 import 'about_page.dart';
 import 'profile_form_page.dart';
+import '../theme/app_theme.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -95,7 +96,7 @@ class ProfilePage extends StatelessWidget {
                           : 'Aktivitas ${p.aktivitas.toLowerCase()}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: Colors.black54,
+                        color: Palet.redup,
                       ),
                     ),
                   ],
@@ -143,14 +144,14 @@ class ProfilePage extends StatelessWidget {
             color: aktif ? cs.primary.withAlpha(22) : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: aktif ? cs.primary : const Color(0xFFE3E8E7),
+              color: aktif ? cs.primary : Palet.tepi,
             ),
           ),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: aktif ? cs.primary : Colors.black26,
+                backgroundColor: aktif ? cs.primary : Palet.samar,
                 child: Text(
                   inisial(p.nama),
                   style: GoogleFonts.plusJakartaSans(
@@ -179,7 +180,7 @@ class ProfilePage extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
-                        color: Colors.black54,
+                        color: Palet.redup,
                       ),
                     ),
                   ],
@@ -219,7 +220,7 @@ class ProfilePage extends StatelessWidget {
                       BentoCard(
                         child: Row(
                           children: [
-                            const Icon(Icons.track_changes, color: Colors.black54),
+                            Icon(Icons.track_changes, color: Palet.redup),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -229,7 +230,7 @@ class ProfilePage extends StatelessWidget {
                                     aktif.anak ? 'Mode penilaian' : 'Program aktif',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
-                                      color: Colors.black54,
+                                      color: Palet.redup,
                                     ),
                                   ),
                                   Text(
@@ -271,6 +272,52 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
+                    BentoCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.brightness_6_outlined, color: Palet.redup),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Tampilan',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<ThemeMode>(
+                              showSelectedIcon: false,
+                              segments: const [
+                                ButtonSegment(
+                                  value: ThemeMode.system,
+                                  label: Text('Sistem'),
+                                ),
+                                ButtonSegment(
+                                  value: ThemeMode.light,
+                                  label: Text('Terang'),
+                                ),
+                                ButtonSegment(
+                                  value: ThemeMode.dark,
+                                  label: Text('Gelap'),
+                                ),
+                              ],
+                              selected: {s.tema},
+                              onSelectionChanged: (pilihan) {
+                                AppState.instance.ubahTema(pilihan.first);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     InkWell(
                       borderRadius: BorderRadius.circular(22),
                       onTap: () {
@@ -281,7 +328,7 @@ class ProfilePage extends StatelessWidget {
                       child: BentoCard(
                         child: Row(
                           children: [
-                            const Icon(Icons.info_outline, color: Colors.black54),
+                            Icon(Icons.info_outline, color: Palet.redup),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -298,13 +345,13 @@ class ProfilePage extends StatelessWidget {
                                     'Rumus, sumber data, dan pengembang',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
-                                      color: Colors.black54,
+                                      color: Palet.redup,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const Icon(Icons.chevron_right, color: Colors.black45),
+                            Icon(Icons.chevron_right, color: Palet.samar),
                           ],
                         ),
                       ),

@@ -6,6 +6,7 @@ import '../utils/gizi_anak.dart';
 import '../utils/helper.dart';
 import '../widgets/animated_press_button.dart';
 import '../widgets/input_dekor.dart';
+import '../theme/app_theme.dart';
 
 // Dipakai untuk 3 keperluan: profil pertama (setelah welcome),
 // menambah anggota keluarga, dan mengubah profil yang ada.
@@ -142,7 +143,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
         style: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Colors.black54,
+          color: Palet.redup,
         ),
       ),
     );
@@ -176,7 +177,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     height: 1.5,
-                    color: Colors.black54,
+                    color: Palet.redup,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -212,7 +213,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                       _lahir == null ? 'Pilih tanggal' : formatTanggal(_lahir!),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
-                        color: _lahir == null ? Colors.black45 : Colors.black87,
+                        color: _lahir == null ? Palet.samar : Palet.teks,
                       ),
                     ),
                   ),
@@ -223,7 +224,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     height: 1.5,
-                    color: Colors.black54,
+                    color: Palet.redup,
                   ),
                 ),
                 const SizedBox(height: 16),

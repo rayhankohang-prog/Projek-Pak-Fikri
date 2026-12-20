@@ -40,9 +40,9 @@ class SkalaGauge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Palet.permukaan,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: Palet.tepi),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(10),
@@ -143,7 +143,7 @@ class SkalaGauge extends StatelessWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black54,
+                        color: Palet.redup,
                       ),
                     ),
                   ),
@@ -160,7 +160,7 @@ class SkalaGauge extends StatelessWidget {
                     t,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
-                      color: Colors.black38,
+                      color: Palet.samar,
                     ),
                   ),
               ],

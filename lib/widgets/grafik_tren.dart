@@ -45,7 +45,7 @@ class _GrafikTrenState extends State<GrafikTren> {
           padding: const EdgeInsets.symmetric(vertical: 7),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: aktif ? Colors.white : Colors.transparent,
+            color: aktif ? Palet.permukaan : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             boxShadow: aktif
                 ? [
@@ -62,7 +62,7 @@ class _GrafikTrenState extends State<GrafikTren> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: aktif ? AppColors.primaryDark : Colors.black54,
+              color: aktif ? Palet.aksen : Palet.redup,
             ),
           ),
         ),
@@ -98,7 +98,7 @@ class _GrafikTrenState extends State<GrafikTren> {
                 width: 150,
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2F1),
+                  color: Palet.segmen,
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Row(
@@ -147,7 +147,7 @@ class _LukisGrafik extends CustomPainter {
     String t,
     Offset pos, {
     double ukuran = 10,
-    Color warna = Colors.black54,
+    Color? warna,
     FontWeight berat = FontWeight.w500,
     bool tengah = true,
     bool kanan = false,
@@ -157,7 +157,7 @@ class _LukisGrafik extends CustomPainter {
         text: t,
         style: GoogleFonts.plusJakartaSans(
           fontSize: ukuran,
-          color: warna,
+          color: warna ?? Palet.redup,
           fontWeight: berat,
         ),
       ),
@@ -201,7 +201,7 @@ class _LukisGrafik extends CustomPainter {
 
     // Garis bantu mendatar
     final garis = Paint()
-      ..color = AppColors.border
+      ..color = Palet.tepi
       ..strokeWidth = 1;
     for (var i = 0; i < 3; i++) {
       final y = atas + tinggi * i / 2;
@@ -245,7 +245,7 @@ class _LukisGrafik extends CustomPainter {
     // Titik data
     for (var i = 0; i < titikList.length; i++) {
       final terakhir = i == titikList.length - 1;
-      canvas.drawCircle(titikList[i], terakhir ? 6 : 4, Paint()..color = Colors.white);
+      canvas.drawCircle(titikList[i], terakhir ? 6 : 4, Paint()..color = Palet.permukaan);
       canvas.drawCircle(
         titikList[i],
         terakhir ? 4.2 : 2.8,
@@ -259,7 +259,7 @@ class _LukisGrafik extends CustomPainter {
       '${fmt1(nilai.first)}$satuan',
       Offset(titikList.first.dx, titikList.first.dy - 18),
       tengah: false,
-      warna: Colors.black54,
+      warna: Palet.redup,
       berat: FontWeight.w700,
     );
     _teks(

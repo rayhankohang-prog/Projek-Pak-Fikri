@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_theme.dart';
 
 // Kartu dasar bergaya bento: sudut membulat, tepi tipis, bayangan halus
 class BentoCard extends StatelessWidget {
@@ -21,9 +22,9 @@ class BentoCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? Colors.white,
+        color: color ?? Palet.permukaan,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: borderColor ?? const Color(0xFFE3E8E7)),
+        border: Border.all(color: borderColor ?? Palet.tepi),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withAlpha(10),
@@ -59,8 +60,8 @@ class BentoStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final utama = textColor ?? const Color(0xFF1F2A2E);
-    final redup = textColor == null ? Colors.black54 : textColor!.withAlpha(200);
+    final utama = textColor ?? Palet.teks;
+    final redup = textColor == null ? Palet.redup : textColor!.withAlpha(200);
     return BentoCard(
       color: color,
       padding: const EdgeInsets.all(14),

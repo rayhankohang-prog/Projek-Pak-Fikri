@@ -12,6 +12,7 @@ import '../widgets/hasil_bento.dart';
 import '../widgets/input_dekor.dart';
 import '../widgets/parallax_header.dart';
 import '../widgets/saran_anak_card.dart';
+import '../theme/app_theme.dart';
 
 class BerandaPage extends StatelessWidget {
   final VoidCallback onLanjutProgram;
@@ -223,14 +224,14 @@ class _HitungFormState extends State<_HitungForm> {
                     '${p.gender} · ${p.labelUsia} · ${p.anak ? 'Mode Anak' : 'Mode Dewasa'}',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
-                      color: Colors.black54,
+                      color: Palet.redup,
                     ),
                   ),
                 ],
               ),
             ),
             if (state.profil.length > 1)
-              const Icon(Icons.unfold_more, color: Colors.black45),
+              Icon(Icons.unfold_more, color: Palet.samar),
           ],
         ),
       ),

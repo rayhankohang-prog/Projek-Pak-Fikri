@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/bento_card.dart';
+import '../theme/app_theme.dart';
 
 // Halaman "Tentang aplikasi": rumus, standar, sumber data, dan pengembang
 class AboutPage extends StatelessWidget {
@@ -21,7 +22,7 @@ class AboutPage extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         teks,
-        style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.5, color: Colors.black87),
+        style: GoogleFonts.plusJakartaSans(fontSize: 13, height: 1.5, color: Palet.teks),
       ),
     );
   }
@@ -54,7 +55,7 @@ class AboutPage extends StatelessWidget {
           ),
           Text(
             nim,
-            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.black54),
+            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Palet.redup),
           ),
         ],
       ),
@@ -111,7 +112,7 @@ class AboutPage extends StatelessWidget {
                             'Versi 1.1.0',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
-                              color: Colors.black54,
+                              color: Palet.redup,
                             ),
                           ),
                         ],
@@ -155,7 +156,7 @@ class AboutPage extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'D3 Teknik Informatika, Universitas Dian Nuswantoro',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.black54),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Palet.redup),
                     ),
                   ],
                 ),
@@ -167,7 +168,7 @@ class AboutPage extends StatelessWidget {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontStyle: FontStyle.italic,
-                color: Colors.black45,
+                color: Palet.samar,
               ),
             ),
           ],

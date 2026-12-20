@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/saran_anak.dart';
+import '../theme/app_theme.dart';
 import 'bento_card.dart';
 
 // Kartu saran untuk orang tua, warnanya mengikuti tingkat perhatian
@@ -16,19 +17,19 @@ class SaranAnakCard extends StatelessWidget {
     late final Color teks;
     late final IconData ikon;
     if (s.tingkat == 0) {
-      latar = const Color(0xFFEAF7EE);
+      latar = Palet.gelap ? const Color(0xFF12301F) : const Color(0xFFEAF7EE);
       tepi = const Color(0xFF16A34A);
-      teks = const Color(0xFF166534);
+      teks = Palet.gelap ? const Color(0xFFA7E8BF) : const Color(0xFF166534);
       ikon = Icons.check_circle_outline;
     } else if (s.tingkat == 1) {
-      latar = const Color(0xFFFFF7E6);
+      latar = Palet.peringatanLatar;
       tepi = const Color(0xFFF59E0B);
-      teks = const Color(0xFF7C4A03);
+      teks = Palet.peringatanTeks;
       ikon = Icons.info_outline;
     } else {
-      latar = const Color(0xFFFDECEC);
+      latar = Palet.gelap ? const Color(0xFF3A1717) : const Color(0xFFFDECEC);
       tepi = const Color(0xFFDC2626);
-      teks = const Color(0xFF7F1D1D);
+      teks = Palet.gelap ? const Color(0xFFF7B4B4) : const Color(0xFF7F1D1D);
       ikon = Icons.local_hospital_outlined;
     }
 

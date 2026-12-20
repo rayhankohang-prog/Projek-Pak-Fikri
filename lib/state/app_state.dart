@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../db/database_helper.dart';
+import '../models/asupan.dart';
 import '../models/catatan.dart';
 import '../models/profil.dart';
 import '../utils/helper.dart';
@@ -19,6 +21,8 @@ class AppState extends ChangeNotifier {
   List<Profil> profil = [];
   Profil? aktif;
   List<Catatan> catatan = [];
+  List<Asupan> asupan = [];
+  ThemeMode tema = ThemeMode.system;
 
   Catatan? get terbaru => catatan.isEmpty ? null : catatan.first;
 
@@ -27,6 +31,16 @@ class AppState extends ChangeNotifier {
     profil = await DatabaseHelper.instance.getProfil();
     final idAktif = _prefs!.getInt('aktif_id');
     onboarded = (_prefs!.getBool('onboarded') ?? false) && profil.isNotEmpty;
+    switch (_prefs!.getString('tema')) {
+      case 'terang':
+        tema = ThemeMode.light;
+        break;
+      case 'gelap':
+        tema = ThemeMode.dark;
+        break;
+      default:
+        tema = ThemeMode.system;
+    }
     if (profil.isNotEmpty) {
       aktif = profil.firstWhere((p) => p.id == idAktif, orElse: () => profil.first);
     }
@@ -38,6 +52,7 @@ class AppState extends ChangeNotifier {
     final p = aktif;
     if (p == null || p.id == null) {
       catatan = [];
+      asupan = [];
       return;
     }
     memuat = true;
@@ -55,6 +70,7 @@ class AppState extends ChangeNotifier {
       return (b.id ?? 0).compareTo(a.id ?? 0);
     });
     catatan = daftar;
+    asupan = await DatabaseHelper.instance.getAsupan(p.id!);
     memuat = false;
   }
 
@@ -100,6 +116,7 @@ class AppState extends ChangeNotifier {
       onboarded = false;
       await _prefs?.setBool('onboarded', false);
       catatan = [];
+      asupan = [];
     } else if (aktif?.id == p.id) {
       aktif = profil.first;
       await _ingatAktif();
@@ -135,6 +152,64 @@ class AppState extends ChangeNotifier {
   Future<void> hapusCatatan(int id) async {
     await DatabaseHelper.instance.deleteCatatan(id);
     await _muatCatatan();
+    notifyListeners();
+  }
+
+  // ---------- Tampilan (terang / gelap / ikuti sistem)
+  Future<void> ubahTema(ThemeMode mode) async {
+    tema = mode;
+    final nilai = mode == ThemeMode.light
+        ? 'terang'
+        : mode == ThemeMode.dark
+            ? 'gelap'
+            : 'sistem';
+    await _prefs?.setString('tema', nilai);
+    notifyListeners();
+  }
+
+  // ---------- Asupan makanan harian
+  List<Asupan> asupanPada(DateTime hari) {
+    final t = formatTanggal(hari);
+    return asupan.where((a) => a.tanggal == t).toList().reversed.toList();
+  }
+
+  // Target kalori harian dari program profil aktif. Null untuk anak (tidak ada
+  // target kalori) atau bila belum ada penghitungan dewasa di menu Hitung.
+  int? get targetKalori {
+    final p = aktif;
+    if (p == null || p.anak) return null;
+    Catatan? c;
+    for (final x in catatan) {
+      if (!x.anak) {
+        c = x;
+        break;
+      }
+    }
+    if (c == null) return null;
+    return Kalkulator.hitungProgram(
+      kaloriHarian: c.kalori,
+      bmr: c.bmr.toDouble(),
+      bmi: c.bmi,
+      program: p.program,
+      intensitas: p.intensitas,
+    ).target;
+  }
+
+  Future<void> simpanAsupan(Asupan a) async {
+    await DatabaseHelper.instance.insertAsupan(a);
+    final p = aktif;
+    if (p?.id != null) {
+      asupan = await DatabaseHelper.instance.getAsupan(p!.id!);
+    }
+    notifyListeners();
+  }
+
+  Future<void> hapusAsupan(int id) async {
+    await DatabaseHelper.instance.deleteAsupan(id);
+    final p = aktif;
+    if (p?.id != null) {
+      asupan = await DatabaseHelper.instance.getAsupan(p!.id!);
+    }
     notifyListeners();
   }
 }

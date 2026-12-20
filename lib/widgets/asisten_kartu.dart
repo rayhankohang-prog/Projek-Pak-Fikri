@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../pages/chat_page.dart';
 import 'bento_card.dart';
+import '../theme/app_theme.dart';
 
 // Kartu pintu masuk ke chat Asisten Gizi
 class AsistenKartu extends StatelessWidget {
@@ -18,8 +19,8 @@ class AsistenKartu extends StatelessWidget {
         );
       },
       child: BentoCard(
-        color: const Color(0xFFEAF6F3),
-        borderColor: const Color(0xFFCBE7E0),
+        color: Palet.mint,
+        borderColor: Palet.mintTepi,
         child: Row(
           children: [
             Container(
@@ -45,13 +46,13 @@ class AsistenKartu extends StatelessWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       height: 1.4,
-                      color: Colors.black54,
+                      color: Palet.redup,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.black45),
+            Icon(Icons.chevron_right, color: Palet.samar),
           ],
         ),
       ),

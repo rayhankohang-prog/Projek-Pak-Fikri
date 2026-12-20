@@ -14,23 +14,67 @@ class AppColors {
   static const mintBorder = Color(0xFFCBE7E0);
 }
 
+// Warna yang berubah mengikuti mode terang/gelap. Nilai [gelap] diatur satu kali
+// di main.dart sebelum halaman digambar, jadi widget cukup memakai Palet.xxx.
+class Palet {
+  Palet._();
+  static bool gelap = false;
+
+  static Color get latar =>
+      gelap ? const Color(0xFF0E1513) : AppColors.background;
+  static Color get permukaan => gelap ? const Color(0xFF17211E) : Colors.white;
+  static Color get segmen =>
+      gelap ? const Color(0xFF22302C) : const Color(0xFFEEF2F1);
+  static Color get tepi => gelap ? const Color(0xFF2A3A35) : AppColors.border;
+  static Color get teks => gelap ? const Color(0xFFE6EEEB) : AppColors.ink;
+  static Color get redup => gelap ? const Color(0xFFA7B6B1) : Colors.black54;
+  static Color get samar => gelap ? const Color(0xFF7D8E89) : Colors.black45;
+  static Color get mint => gelap ? const Color(0xFF14302B) : AppColors.mint;
+  static Color get mintTepi =>
+      gelap ? const Color(0xFF244F47) : AppColors.mintBorder;
+  static Color get aksen =>
+      gelap ? const Color(0xFF6FD3BC) : AppColors.primaryDark;
+  static Color get peringatanLatar =>
+      gelap ? const Color(0xFF38300F) : const Color(0xFFFFF7E6);
+  static Color get peringatanTeks =>
+      gelap ? const Color(0xFFF6D58E) : const Color(0xFF7C4A03);
+  static Color get shimmerGelap =>
+      gelap ? const Color(0xFF22302C) : const Color(0xFFE3E8E7);
+  static Color get shimmerTerang =>
+      gelap ? const Color(0xFF2E403B) : const Color(0xFFF8FAFA);
+}
+
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
+  static ThemeData light() => _bangun(Brightness.light);
+  static ThemeData dark() => _bangun(Brightness.dark);
+
+  static ThemeData _bangun(Brightness kecerahan) {
+    final gelap = kecerahan == Brightness.dark;
+    final permukaan = gelap ? const Color(0xFF17211E) : Colors.white;
+    final latar = gelap ? const Color(0xFF0E1513) : AppColors.background;
+    final tepi = gelap ? const Color(0xFF2A3A35) : AppColors.border;
+    final ink = gelap ? const Color(0xFFE6EEEB) : AppColors.ink;
+    final isi = gelap ? const Color(0xFFD3DEDA) : Colors.black87;
+    final aksen = gelap ? const Color(0xFF6FD3BC) : AppColors.primaryDark;
+    final tepiMint = gelap ? const Color(0xFF244F47) : AppColors.mintBorder;
+
     final skema = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
+      brightness: kecerahan,
       primary: AppColors.primary,
-      surface: Colors.white,
+      surface: permukaan,
     );
     final base = ThemeData(
       useMaterial3: true,
+      brightness: kecerahan,
       colorScheme: skema,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: latar,
     );
     final teks = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.ink,
-      displayColor: AppColors.ink,
+      bodyColor: ink,
+      displayColor: ink,
     );
     final bentuk14 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
 
@@ -45,7 +89,7 @@ class AppTheme {
         titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 18,
           fontWeight: FontWeight.w800,
-          color: AppColors.ink,
+          color: ink,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -62,8 +106,8 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 44),
           shape: bentuk14,
-          foregroundColor: AppColors.primaryDark,
-          side: const BorderSide(color: AppColors.mintBorder),
+          foregroundColor: aksen,
+          side: BorderSide(color: tepiMint),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -80,20 +124,20 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white,
-        selectedColor: AppColors.primary.withAlpha(30),
-        checkmarkColor: AppColors.primaryDark,
-        side: const BorderSide(color: AppColors.border),
+        backgroundColor: permukaan,
+        selectedColor: AppColors.primary.withAlpha(gelap ? 70 : 30),
+        checkmarkColor: aksen,
+        side: BorderSide(color: tepi),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.ink,
+          color: ink,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.deep,
+        backgroundColor: gelap ? const Color(0xFF244F47) : AppColors.deep,
         contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w600,
@@ -102,31 +146,38 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: permukaan,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 18,
           fontWeight: FontWeight.w800,
-          color: AppColors.ink,
+          color: ink,
         ),
         contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
           height: 1.5,
-          color: Colors.black87,
+          color: isi,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: permukaan,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: Colors.white,
+        color: permukaan,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       datePickerTheme: DatePickerThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: permukaan,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
+      dividerTheme: DividerThemeData(color: tepi, space: 1),
     );
   }
 }

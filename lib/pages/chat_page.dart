@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../chat/mesin_chat.dart';
 import '../state/app_state.dart';
 import '../widgets/input_dekor.dart';
+import '../theme/app_theme.dart';
 
 // Halaman chat dengan asisten gizi. Hanya bergantung pada antarmuka MesinChat,
 // jadi mesin berbasis aturan bisa diganti mesin AI (REST API) tanpa mengubah tampilan.
@@ -82,7 +83,7 @@ class _ChatPageState extends State<ChatPage> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: user ? cs.primary : Colors.white,
+            color: user ? cs.primary : Palet.permukaan,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),
@@ -90,7 +91,7 @@ class _ChatPageState extends State<ChatPage> {
               bottomRight: Radius.circular(user ? 4 : 18),
             ),
             border: Border.all(
-              color: user ? cs.primary : const Color(0xFFE3E8E7),
+              color: user ? cs.primary : Palet.tepi,
             ),
           ),
           child: SelectableText(
@@ -98,7 +99,7 @@ class _ChatPageState extends State<ChatPage> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               height: 1.5,
-              color: user ? Colors.white : const Color(0xFF1F2A2E),
+              color: user ? Colors.white : Palet.teks,
             ),
           ),
         ),
@@ -115,11 +116,11 @@ class _ChatPageState extends State<ChatPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE3E8E7)),
+          border: Border.all(color: Palet.tepi),
         ),
         child: Text(
           'Mengetik...',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.black45),
+          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Palet.samar),
         ),
       ),
     );
@@ -163,7 +164,7 @@ class _ChatPageState extends State<ChatPage> {
             ),
             Text(
               'Untuk $nama',
-              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.black54),
+              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Palet.redup),
             ),
           ],
         ),
@@ -176,12 +177,12 @@ class _ChatPageState extends State<ChatPage> {
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF6F3),
+                color: Palet.mint,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 'Informasi gizi umum dari data TKPI dan pedoman Kemenkes. Bukan pengganti tenaga kesehatan.',
-                style: GoogleFonts.plusJakartaSans(fontSize: 11, height: 1.4, color: Colors.black54),
+                style: GoogleFonts.plusJakartaSans(fontSize: 11, height: 1.4, color: Palet.redup),
               ),
             ),
             Expanded(

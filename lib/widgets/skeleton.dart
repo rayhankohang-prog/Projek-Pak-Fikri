@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 // Efek shimmer tanpa package tambahan
 class Shimmer extends StatefulWidget {
@@ -33,10 +34,10 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
             return LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: const [
-                Color(0xFFE3E8E7),
-                Color(0xFFF8FAFA),
-                Color(0xFFE3E8E7),
+              colors: [
+                Palet.shimmerGelap,
+                Palet.shimmerTerang,
+                Palet.shimmerGelap,
               ],
               stops: const [0.35, 0.5, 0.65],
               transform: _GeserGradient(_c.value),
@@ -77,7 +78,7 @@ class SkeletonBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Palet.permukaan,
         borderRadius: BorderRadius.circular(radius),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart'
 import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+import '../models/asupan.dart';
 import '../models/catatan.dart';
 import '../models/profil.dart';
 
@@ -28,20 +29,26 @@ class DatabaseHelper {
   static const _kCatatan = 'store_catatan';
   static const _kIdProfil = 'store_id_profil';
   static const _kIdCatatan = 'store_id_catatan';
+  static const _kAsupan = 'store_asupan';
+  static const _kIdAsupan = 'store_id_asupan';
 
   static SharedPreferences? _prefs;
   static List<Profil>? _profilMem;
   static List<Catatan>? _catatanMem;
+  static List<Asupan>? _asupanMem;
   static int _idProfil = 1;
   static int _idCatatan = 1;
+  static int _idAsupan = 1;
 
   Future<void> _muatPrefs() async {
-    if (_profilMem != null && _catatanMem != null) return;
+    if (_profilMem != null && _catatanMem != null && _asupanMem != null) return;
     final prefs = _prefs ??= await SharedPreferences.getInstance();
     _idProfil = prefs.getInt(_kIdProfil) ?? 1;
     _idCatatan = prefs.getInt(_kIdCatatan) ?? 1;
+    _idAsupan = prefs.getInt(_kIdAsupan) ?? 1;
     _profilMem = _bacaDaftar(prefs.getString(_kProfil), Profil.fromMap);
     _catatanMem = _bacaDaftar(prefs.getString(_kCatatan), Catatan.fromMap);
+    _asupanMem = _bacaDaftar(prefs.getString(_kAsupan), Asupan.fromMap);
   }
 
   static List<T> _bacaDaftar<T>(
@@ -70,6 +77,11 @@ class DatabaseHelper {
       _kCatatan,
       jsonEncode(_catatanMem!.map((e) => e.toMap()).toList()),
     );
+    await prefs.setString(
+      _kAsupan,
+      jsonEncode(_asupanMem!.map((e) => e.toMap()).toList()),
+    );
+    await prefs.setInt(_kIdAsupan, _idAsupan);
     await prefs.setInt(_kIdProfil, _idProfil);
     await prefs.setInt(_kIdCatatan, _idCatatan);
   }
@@ -84,7 +96,7 @@ class DatabaseHelper {
     final path = join(await getDatabasesPath(), 'pantau_bmi.db');
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE profil(
@@ -119,6 +131,7 @@ class DatabaseHelper {
             zscore REAL
           )
         ''');
+        await _buatTabelAsupan(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -127,8 +140,29 @@ class DatabaseHelper {
           await db.execute('ALTER TABLE catatan ADD COLUMN usia_bulan INTEGER');
           await db.execute('ALTER TABLE catatan ADD COLUMN zscore REAL');
         }
+        if (oldVersion < 3) {
+          await _buatTabelAsupan(db);
+        }
       },
     );
+  }
+
+  Future<void> _buatTabelAsupan(Database db) async {
+    await db.execute('''
+      CREATE TABLE asupan(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        profil_id INTEGER NOT NULL,
+        tanggal TEXT NOT NULL,
+        waktu TEXT NOT NULL,
+        kode TEXT NOT NULL,
+        nama TEXT NOT NULL,
+        gram REAL NOT NULL,
+        kkal REAL NOT NULL,
+        protein REAL NOT NULL,
+        lemak REAL NOT NULL,
+        karbo REAL NOT NULL
+      )
+    ''');
   }
 
   // ---------- Profil
@@ -171,11 +205,13 @@ class DatabaseHelper {
       await _muatPrefs();
       _profilMem!.removeWhere((e) => e.id == id);
       _catatanMem!.removeWhere((e) => e.profilId == id);
+      _asupanMem!.removeWhere((e) => e.profilId == id);
       await _simpanPrefs();
       return;
     }
     final db = await database;
     await db.delete('catatan', where: 'profil_id = ?', whereArgs: [id]);
+    await db.delete('asupan', where: 'profil_id = ?', whereArgs: [id]);
     await db.delete('profil', where: 'id = ?', whereArgs: [id]);
   }
 
@@ -218,5 +254,46 @@ class DatabaseHelper {
     }
     final db = await database;
     await db.delete('catatan', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ---------- Asupan (catatan makanan harian)
+  Future<int> insertAsupan(Asupan a) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final id = _idAsupan++;
+      _asupanMem!.add(Asupan.fromMap({...a.toMap(), 'id': id}));
+      await _simpanPrefs();
+      return id;
+    }
+    final db = await database;
+    return db.insert('asupan', a.toMap());
+  }
+
+  // Semua asupan milik satu profil (id terbesar di atas)
+  Future<List<Asupan>> getAsupan(int profilId) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final hasil = _asupanMem!.where((e) => e.profilId == profilId).toList();
+      return hasil.reversed.toList();
+    }
+    final db = await database;
+    final rows = await db.query(
+      'asupan',
+      where: 'profil_id = ?',
+      whereArgs: [profilId],
+      orderBy: 'id DESC',
+    );
+    return rows.map((e) => Asupan.fromMap(e)).toList();
+  }
+
+  Future<void> deleteAsupan(int id) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      _asupanMem!.removeWhere((e) => e.id == id);
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    await db.delete('asupan', where: 'id = ?', whereArgs: [id]);
   }
 }

@@ -6,6 +6,7 @@ import '../utils/helper.dart';
 import 'bento_card.dart';
 import 'kategori_chip.dart';
 import 'skala_gauge.dart';
+import '../theme/app_theme.dart';
 
 // Hasil penilaian anak (IMT menurut umur) dalam susunan bento
 class HasilAnakBento extends StatelessWidget {
@@ -43,7 +44,7 @@ class HasilAnakBento extends StatelessWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black54,
+                          color: Palet.redup,
                         ),
                       ),
                       Column(
@@ -70,7 +71,7 @@ class HasilAnakBento extends StatelessWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           height: 1.4,
-                          color: Colors.black54,
+                          color: Palet.redup,
                         ),
                       ),
                     ],

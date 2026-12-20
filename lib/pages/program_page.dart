@@ -8,6 +8,7 @@ import '../widgets/asisten_kartu.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/input_dekor.dart';
 import '../widgets/parallax_header.dart';
+import '../theme/app_theme.dart';
 
 class ProgramPage extends StatelessWidget {
   final VoidCallback onKeHitung;
@@ -53,7 +54,7 @@ class _Kosong extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          const Icon(Icons.calculate_outlined, size: 44, color: Colors.black38),
+          Icon(Icons.calculate_outlined, size: 44, color: Palet.samar),
           const SizedBox(height: 12),
           Text(
             'Hitung BMI dulu',
@@ -69,7 +70,7 @@ class _Kosong extends StatelessWidget {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               height: 1.5,
-              color: Colors.black54,
+              color: Palet.redup,
             ),
           ),
           const SizedBox(height: 16),
@@ -165,15 +166,15 @@ class _ProgramBodyState extends State<_ProgramBody> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
           decoration: BoxDecoration(
-            color: aktif ? cs.primary : Colors.white,
+            color: aktif ? cs.primary : Palet.permukaan,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: aktif ? cs.primary : const Color(0xFFE3E8E7),
+              color: aktif ? cs.primary : Palet.tepi,
             ),
           ),
           child: Column(
             children: [
-              Icon(icon, color: aktif ? Colors.white : Colors.black54),
+              Icon(icon, color: aktif ? Colors.white : Palet.redup),
               const SizedBox(height: 6),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -182,7 +183,7 @@ class _ProgramBodyState extends State<_ProgramBody> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: aktif ? Colors.white : Colors.black87,
+                    color: aktif ? Colors.white : Palet.teks,
                   ),
                 ),
               ),
@@ -382,7 +383,7 @@ class _ProgramBodyState extends State<_ProgramBody> {
         for (final w in peringatan) ...[
           const SizedBox(height: 12),
           BentoCard(
-            color: const Color(0xFFFFF7E6),
+            color: Palet.peringatanLatar,
             borderColor: const Color(0xFFF59E0B),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,7 +396,7 @@ class _ProgramBodyState extends State<_ProgramBody> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       height: 1.5,
-                      color: const Color(0xFF7C4A03),
+                      color: Palet.peringatanTeks,
                     ),
                   ),
                 ),
@@ -412,7 +413,7 @@ class _ProgramBodyState extends State<_ProgramBody> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 11,
             fontStyle: FontStyle.italic,
-            color: Colors.black45,
+            color: Palet.samar,
           ),
         ),
       ],
