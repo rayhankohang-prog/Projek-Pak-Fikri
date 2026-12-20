@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Pantau BMI (perhitungan_bmi)
 
 Aplikasi Flutter untuk menghitung BMI dan kebutuhan kalori harian, dengan program
@@ -69,3 +70,6 @@ flutter run
 - Data profil dan catatan tersimpan permanen di semua platform (SQLite di Android/iOS, penyimpanan lokal di web dan Windows).
 - Pengaturan ringan (sudah melewati welcome, profil aktif) disimpan dengan shared preferences.
 - Font Plus Jakarta Sans sudah disertakan di dalam aplikasi (folder `google_fonts/`, lisensi OFL).
+=======
+# Projek-Pak-Fikri
+>>>>>>> b24b17196ba0d5e8e4859552855a0c3554658899
