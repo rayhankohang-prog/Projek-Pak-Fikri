@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/catatan.dart';
 import '../models/profil.dart';
@@ -331,13 +331,22 @@ class _ProgramBodyState extends State<_ProgramBody> {
                 ),
               ),
               const SizedBox(width: 10),
+              // Kartu minggu: mengikuti chip "Durasi program" yang dipencet.
+              // Kalau durasi belum dipilih, tampilkan perkiraan menuju target.
               Expanded(
-                child: BentoStat(
-                  icon: Icons.schedule,
-                  label: 'Menuju target',
-                  value: _estimasi(h),
-                  sub: _targetBerat == null ? 'isi target berat' : null,
-                ),
+                child: (_program != 'Pertahankan' && d != null)
+                    ? BentoStat(
+                        icon: Icons.schedule,
+                        label: 'Durasi dipilih',
+                        value: '$d minggu',
+                        sub: _estimasi(h) == '-' ? null : 'target: ${_estimasi(h)}',
+                      )
+                    : BentoStat(
+                        icon: Icons.schedule,
+                        label: (_program != 'Pertahankan' && _durasi != null) ? 'Durasi dipilih' : 'Menuju target',
+                        value: (_program != 'Pertahankan' && _durasi != null) ? '$_durasi minggu' : _estimasi(h),
+                        sub: _targetBerat == null ? 'isi target berat' : ((_program != 'Pertahankan' && _durasi != null) ? 'target: ${_estimasi(h)}' : null),
+                      ),
               ),
             ],
           ),
