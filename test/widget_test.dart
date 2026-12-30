@@ -99,6 +99,49 @@ void main() {
     expect(bulking.peringatan, isNotEmpty);
   });
 
+  // ---------- Proyeksi durasi program (tinggi 170 cm)
+  group('Proyeksi program', () {
+    test('Diet biasa', () {
+      final h = Kalkulator.hitungProyeksi(
+          beratSekarang: 80, tinggiCm: 170, program: 'Diet', kgPerMinggu: -5 / 11, minggu: 12);
+      expect(h.minggu, 12);
+      expect(h.beratAkhir, closeTo(74.55, 0.01));
+      expect(h.bmiAkhir, closeTo(25.79, 0.01));
+      expect(h.peringatan, isEmpty);
+    });
+
+    test('Diet dipotong di BMI 18,5', () {
+      final h = Kalkulator.hitungProyeksi(
+          beratSekarang: 56, tinggiCm: 170, program: 'Diet', kgPerMinggu: -5 / 11, minggu: 12);
+      expect(h.minggu, 5);
+      expect(h.bmiAkhir >= 18.5, true);
+      expect(h.peringatan, isNotEmpty);
+    });
+
+    test('Bulking dipotong di BMI 24,9', () {
+      final h = Kalkulator.hitungProyeksi(
+          beratSekarang: 70, tinggiCm: 170, program: 'Bulking', kgPerMinggu: 5 / 11, minggu: 12);
+      expect(h.minggu, 4);
+      expect(h.bmiAkhir <= 24.9, true);
+      expect(h.peringatan, isNotEmpty);
+    });
+
+    test('48 minggu hanya dihitung 24 minggu', () {
+      final h = Kalkulator.hitungProyeksi(
+          beratSekarang: 90, tinggiCm: 170, program: 'Diet', kgPerMinggu: -5 / 22, minggu: 48);
+      expect(h.minggu, 24);
+      expect(h.perubahanKg, closeTo(-5.45, 0.01));
+    });
+
+    test('Pertahankan tanpa proyeksi', () {
+      final h = Kalkulator.hitungProyeksi(
+          beratSekarang: 70, tinggiCm: 170, program: 'Pertahankan', kgPerMinggu: 0, minggu: 12);
+      expect(h.minggu, 0);
+      expect(h.perubahanKg, 0);
+      expect(h.peringatan, isEmpty);
+    });
+  });
+
   test('Format angka', () {
     expect(fmtInt(2585), '2.585');
     expect(fmtInt(999), '999');

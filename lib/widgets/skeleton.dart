@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-// Efek shimmer tanpa package tambahan
+// Efek shimmer tanpa package tambahan (1,4 detik per putaran, sama dengan
+// skeleton di Latihan 7.2). Jika sistem HP mengaktifkan "kurangi animasi",
+// kilau berhenti dan kotak tampil statis (tetap terlihat sebagai skeleton).
 class Shimmer extends StatefulWidget {
   final Widget child;
   const Shimmer({super.key, required this.child});
@@ -14,7 +16,18 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
-  )..repeat();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Hormati pengaturan "kurangi animasi" milik sistem.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
 
   @override
   void dispose() {

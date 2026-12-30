@@ -96,7 +96,7 @@ class DatabaseHelper {
     final path = join(await getDatabasesPath(), 'pantau_bmi.db');
     return openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE profil(
@@ -109,7 +109,9 @@ class DatabaseHelper {
             program TEXT NOT NULL,
             intensitas TEXT NOT NULL,
             target_berat REAL,
-            tanggal_lahir TEXT
+            tanggal_lahir TEXT,
+            durasi_minggu INTEGER,
+            mulai_program TEXT
           )
         ''');
         await db.execute('''
@@ -142,6 +144,10 @@ class DatabaseHelper {
         }
         if (oldVersion < 3) {
           await _buatTabelAsupan(db);
+        }
+        if (oldVersion < 4) {
+          await db.execute('ALTER TABLE profil ADD COLUMN durasi_minggu INTEGER');
+          await db.execute('ALTER TABLE profil ADD COLUMN mulai_program TEXT');
         }
       },
     );
@@ -254,6 +260,92 @@ class DatabaseHelper {
     }
     final db = await database;
     await db.delete('catatan', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ---------- Ubah data (dipakai dialog edit di menu Riwayat dan Makan)
+  Future<void> updateCatatan(Catatan c) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final i = _catatanMem!.indexWhere((e) => e.id == c.id);
+      if (i >= 0) _catatanMem![i] = c;
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    await db.update('catatan', c.toMap(), where: 'id = ?', whereArgs: [c.id]);
+  }
+
+  Future<void> updateAsupan(Asupan a) async {
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      final i = _asupanMem!.indexWhere((e) => e.id == a.id);
+      if (i >= 0) _asupanMem![i] = a;
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    await db.update('asupan', a.toMap(), where: 'id = ?', whereArgs: [a.id]);
+  }
+
+  // ---------- Cadangan (dipakai kartu Cadangan data di menu Profil)
+  Future<String> ekspor() async {
+    final profil = await getProfil();
+    final catatan = <Catatan>[];
+    final asupan = <Asupan>[];
+    for (final p in profil) {
+      // Dibalik supaya urutan lama ke baru tetap sama saat dipulihkan
+      catatan.addAll((await getCatatan(p.id!)).reversed);
+      asupan.addAll((await getAsupan(p.id!)).reversed);
+    }
+    return jsonEncode({
+      'profil': profil.map((e) => e.toMap()).toList(),
+      'catatan': catatan.map((e) => e.toMap()).toList(),
+      'asupan': asupan.map((e) => e.toMap()).toList(),
+    });
+  }
+
+  // Mengganti semua data. Melempar error bila teks tidak valid,
+  // dan data lama tidak disentuh karena dibaca seluruhnya lebih dulu.
+  Future<void> impor(String teks) async {
+    final data = jsonDecode(teks) as Map<String, dynamic>;
+    List<T> baca<T>(String kunci, T Function(Map<String, dynamic>) dariMap) =>
+        (data[kunci] as List)
+            .map((e) => dariMap(Map<String, dynamic>.from(e as Map)))
+            .toList();
+    final profil = baca('profil', Profil.fromMap);
+    final catatan = baca('catatan', Catatan.fromMap);
+    final asupan = baca('asupan', Asupan.fromMap);
+    if (profil.isEmpty) throw const FormatException('Cadangan kosong');
+
+    if (_pakaiPrefs) {
+      await _muatPrefs();
+      int berikut(Iterable<int?> id) =>
+          id.fold<int>(0, (m, x) => (x ?? 0) > m ? x! : m) + 1;
+      _profilMem = profil;
+      _catatanMem = catatan;
+      _asupanMem = asupan;
+      _idProfil = berikut(profil.map((e) => e.id));
+      _idCatatan = berikut(catatan.map((e) => e.id));
+      _idAsupan = berikut(asupan.map((e) => e.id));
+      await _simpanPrefs();
+      return;
+    }
+    final db = await database;
+    // Transaksi: bila satu baris gagal, semua dibatalkan
+    await db.transaction((t) async {
+      for (final tabel in ['profil', 'catatan', 'asupan']) {
+        await t.delete(tabel);
+      }
+      for (final p in profil) {
+        await t.insert('profil', p.toMap());
+      }
+      for (final c in catatan) {
+        await t.insert('catatan', c.toMap());
+      }
+      for (final a in asupan) {
+        await t.insert('asupan', a.toMap());
+      }
+    });
   }
 
   // ---------- Asupan (catatan makanan harian)

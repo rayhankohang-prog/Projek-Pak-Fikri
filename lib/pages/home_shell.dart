@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
+import '../widgets/animasi_grafik.dart';
 import '../widgets/glass_nav_bar.dart';
 import 'asupan_page.dart';
 import 'beranda_page.dart';
@@ -21,6 +22,9 @@ class _HomeShellState extends State<HomeShell> {
   int _index = _indexTerakhir;
 
   void _ke(int i) {
+    // Semua halaman tetap hidup di IndexedStack, jadi animasi grafik harus
+    // dipicu manual tiap kali pengguna berpindah menu (seperti Latihan 7.2).
+    if (i != _index) PemicuGrafik.putarUlang();
     _indexTerakhir = i;
     setState(() => _index = i);
   }

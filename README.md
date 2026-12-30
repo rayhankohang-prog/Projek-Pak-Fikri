@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Pantau BMI (perhitungan_bmi)
 
 Aplikasi Flutter untuk menghitung BMI dan kebutuhan kalori harian, dengan program
@@ -17,6 +16,13 @@ Balita (di bawah 5 tahun) belum didukung.
   Isi Piringku, tips diet/bulking aman, dan menu serta saran umum untuk anak. Dibuka dari menu Program (dewasa) atau Saran (anak).
   Pertanyaan medis (obat, suplemen, penyakit) diarahkan ke tenaga kesehatan; untuk anak tidak ada saran diet atau kalori.
 - Halaman Tentang aplikasi (dari menu Profil): rumus, standar, sumber data, dan pengembang
+
+- Menu Makan: catatan makanan harian dari data TKPI, kalori dan protein/lemak/karbo, sisa terhadap target program.
+
+## Pembaruan 1.3.0
+- Menu Makan (catatan asupan harian).
+- Catatan BMI dan makanan bisa diubah; hapus makanan bisa diurungkan.
+- Cadangkan dan pulihkan data lewat teks (menu Profil).
 
 ## Mode Anak (5-17 tahun)
 - Mode ditentukan otomatis dari tanggal lahir di profil.
@@ -65,11 +71,8 @@ flutter run
 4. Buat APK: `flutter build apk`
 
 ## Catatan
-- Database `pantau_bmi.db` naik ke versi 2 (menambah tanggal lahir dan kolom anak). Data Tahap 1 tetap aman.
+- Database `pantau_bmi.db` sekarang versi 3 (tabel asupan). Data Tahap 1 tetap aman.
 - Profil lama tanpa tanggal lahir masih berfungsi sebagai dewasa. Bila diubah lewat menu Profil, tanggal lahir wajib diisi.
 - Data profil dan catatan tersimpan permanen di semua platform (SQLite di Android/iOS, penyimpanan lokal di web dan Windows).
 - Pengaturan ringan (sudah melewati welcome, profil aktif) disimpan dengan shared preferences.
 - Font Plus Jakarta Sans sudah disertakan di dalam aplikasi (folder `google_fonts/`, lisensi OFL).
-=======
-# Projek-Pak-Fikri
->>>>>>> b24b17196ba0d5e8e4859552855a0c3554658899

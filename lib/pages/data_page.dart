@@ -5,11 +5,13 @@ import '../state/app_state.dart';
 import '../utils/gizi_anak.dart';
 import '../utils/helper.dart';
 import '../widgets/bento_card.dart';
+import '../widgets/dialog_edit_catatan.dart';
 import '../widgets/grafik_tren.dart';
 import '../widgets/hover_card.dart';
 import '../widgets/kategori_chip.dart';
 import '../widgets/parallax_header.dart';
 import '../widgets/skeleton.dart';
+import '../widgets/transisi_muncul.dart';
 import '../theme/app_theme.dart';
 
 // Halaman riwayat catatan milik profil yang sedang aktif
@@ -223,6 +225,11 @@ class _DataPageState extends State<DataPage> {
               ),
             ),
             IconButton(
+              onPressed: () => editCatatan(context, c),
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Ubah',
+            ),
+            IconButton(
               onPressed: () => _hapus(c),
               icon: const Icon(Icons.delete_outline),
               color: const Color(0xFFDC2626),
@@ -321,7 +328,14 @@ class _DataPageState extends State<DataPage> {
                   : 'Catatan BMI dan kalori milik $nama',
             ),
             SliverToBoxAdapter(
-              child: s.memuat ? const SkeletonStats() : _ringkasan(s.catatan, anak),
+              // Skeleton memudar, ringkasan muncul dengan fade + naik + membesar
+              // halus (sama dengan perpindahan skeleton di Latihan 7.2).
+              child: TransisiMuncul(
+                tampilSkeleton: s.memuat,
+                penuh: false,
+                skeleton: const SkeletonStats(),
+                isi: _ringkasan(s.catatan, anak),
+              ),
             ),
             if (!s.memuat && s.catatan.length >= 2)
               SliverPadding(

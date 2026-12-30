@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/profil.dart';
 import '../state/app_state.dart';
 import '../utils/helper.dart';
+import '../widgets/kartu_cadangan.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/parallax_header.dart';
 import 'about_page.dart';
@@ -317,6 +318,8 @@ class ProfilePage extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    const KartuCadangan(),
                     const SizedBox(height: 12),
                     InkWell(
                       borderRadius: BorderRadius.circular(22),

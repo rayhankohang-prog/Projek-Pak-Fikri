@@ -11,6 +11,8 @@ class Profil {
   final String intensitas; // Ringan | Sedang
   final double? targetBerat;
   final DateTime? tanggalLahir;
+  final int? durasiMinggu; // durasi program yang dipilih
+  final DateTime? mulaiProgram; // null = belum dimulai
 
   const Profil({
     this.id,
@@ -23,6 +25,8 @@ class Profil {
     this.intensitas = 'Ringan',
     this.targetBerat,
     this.tanggalLahir,
+    this.durasiMinggu,
+    this.mulaiProgram,
   });
 
   // Usia dalam bulan pada tanggal tertentu. Profil lama tanpa tanggal lahir
@@ -54,6 +58,9 @@ class Profil {
     double? targetBerat,
     bool hapusTarget = false,
     DateTime? tanggalLahir,
+    int? durasiMinggu,
+    DateTime? mulaiProgram,
+    bool hapusMulai = false,
   }) {
     return Profil(
       id: id,
@@ -66,6 +73,8 @@ class Profil {
       intensitas: intensitas ?? this.intensitas,
       targetBerat: hapusTarget ? null : (targetBerat ?? this.targetBerat),
       tanggalLahir: tanggalLahir ?? this.tanggalLahir,
+      durasiMinggu: durasiMinggu ?? this.durasiMinggu,
+      mulaiProgram: hapusMulai ? null : (mulaiProgram ?? this.mulaiProgram),
     );
   }
 
@@ -81,6 +90,8 @@ class Profil {
       'intensitas': intensitas,
       'target_berat': targetBerat,
       'tanggal_lahir': tanggalLahir?.toIso8601String(),
+      'durasi_minggu': durasiMinggu,
+      'mulai_program': mulaiProgram?.toIso8601String(),
     };
   }
 
@@ -100,6 +111,10 @@ class Profil {
       tanggalLahir: m['tanggal_lahir'] == null
           ? null
           : DateTime.tryParse(m['tanggal_lahir'] as String),
+      durasiMinggu: m['durasi_minggu'] as int?,
+      mulaiProgram: m['mulai_program'] == null
+          ? null
+          : DateTime.tryParse(m['mulai_program'] as String),
     );
   }
 }

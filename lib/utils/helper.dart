@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'proyeksi.dart';
 
 class HasilProgram {
   final int target;
@@ -72,6 +73,24 @@ class Kalkulator {
     final m = tinggiCm / 100;
     return [18.5 * m * m, 24.9 * m * m];
   }
+
+  // Proyeksi berat untuk durasi program (rumus dan batas aman di proyeksi.dart)
+  static HasilProyeksi hitungProyeksi({
+    required double beratSekarang,
+    required double tinggiCm,
+    required String program,
+    required double kgPerMinggu,
+    required int minggu,
+    double? targetBerat,
+  }) =>
+      proyeksikan(
+        beratSekarang: beratSekarang,
+        tinggiCm: tinggiCm,
+        program: program,
+        kgPerMinggu: kgPerMinggu,
+        minggu: minggu,
+        targetBerat: targetBerat,
+      );
 
   // Target kalori sesuai program, lengkap dengan batas aman
   static HasilProgram hitungProgram({

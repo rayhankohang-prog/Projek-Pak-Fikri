@@ -8,6 +8,7 @@ import '../widgets/asisten_kartu.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/input_dekor.dart';
 import '../widgets/parallax_header.dart';
+import '../widgets/proyeksi_program.dart';
 import '../theme/app_theme.dart';
 
 class ProgramPage extends StatelessWidget {
@@ -96,6 +97,8 @@ class _ProgramBodyState extends State<_ProgramBody> {
   late final TextEditingController _target;
   double? _targetBerat;
   String? _errTarget;
+  int? _durasi;
+  DateTime? _mulai;
 
   @override
   void initState() {
@@ -103,6 +106,8 @@ class _ProgramBodyState extends State<_ProgramBody> {
     _program = widget.profil.program;
     _intensitas = widget.profil.intensitas;
     _targetBerat = widget.profil.targetBerat;
+    _durasi = widget.profil.durasiMinggu;
+    _mulai = widget.profil.mulaiProgram;
     _target = TextEditingController(
       text: _targetBerat == null ? '' : fmtInput(_targetBerat!),
     );
@@ -119,16 +124,32 @@ class _ProgramBodyState extends State<_ProgramBody> {
       program: _program,
       intensitas: _intensitas,
       targetBerat: _targetBerat,
+      durasiMinggu: _durasi,
+      mulaiProgram: _mulai,
     );
   }
 
   void _pilihProgram(String p) {
-    setState(() => _program = p);
+    setState(() {
+      // Ganti program berarti hitungan minggu dimulai dari awal lagi
+      if (p != _program) _mulai = null;
+      _program = p;
+    });
     _simpanPilihan();
   }
 
   void _pilihIntensitas(String i) {
     setState(() => _intensitas = i);
+    _simpanPilihan();
+  }
+
+  void _pilihDurasi(int minggu) {
+    setState(() => _durasi = minggu);
+    _simpanPilihan();
+  }
+
+  void _mulaiHariIni() {
+    setState(() => _mulai = DateTime.now());
     _simpanPilihan();
   }
 
@@ -264,6 +285,17 @@ class _ProgramBodyState extends State<_ProgramBody> {
                 onSelected: (_) => _pilihIntensitas(i),
               );
             }).toList(),
+          ),
+          ProyeksiProgram(
+            program: _program,
+            berat: c.berat,
+            tinggi: c.tinggi,
+            kgPerMinggu: h.kgPerMinggu,
+            targetBerat: _targetBerat,
+            durasi: _durasi,
+            mulai: _mulai,
+            onDurasi: _pilihDurasi,
+            onMulai: _mulaiHariIni,
           ),
         ],
         const SizedBox(height: 18),

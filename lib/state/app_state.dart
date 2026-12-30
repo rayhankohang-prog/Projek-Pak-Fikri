@@ -129,6 +129,8 @@ class AppState extends ChangeNotifier {
     required String program,
     required String intensitas,
     double? targetBerat,
+    int? durasiMinggu,
+    DateTime? mulaiProgram,
   }) async {
     final p = aktif;
     if (p == null) return;
@@ -138,6 +140,9 @@ class AppState extends ChangeNotifier {
         intensitas: intensitas,
         targetBerat: targetBerat,
         hapusTarget: targetBerat == null,
+        durasiMinggu: durasiMinggu,
+        mulaiProgram: mulaiProgram,
+        hapusMulai: mulaiProgram == null,
       ),
     );
   }
@@ -153,6 +158,32 @@ class AppState extends ChangeNotifier {
     await DatabaseHelper.instance.deleteCatatan(id);
     await _muatCatatan();
     notifyListeners();
+  }
+
+  // ---------- Ubah data (dipanggil dari dialog edit)
+  Future<void> ubahCatatan(Catatan c) async {
+    await DatabaseHelper.instance.updateCatatan(c);
+    await _muatCatatan();
+    notifyListeners();
+  }
+
+  Future<void> ubahAsupan(Asupan a) async {
+    await DatabaseHelper.instance.updateAsupan(a);
+    await _muatCatatan();
+    notifyListeners();
+  }
+
+  // ---------- Cadangan (dipanggil dari menu Profil)
+  Future<String> eksporData() => DatabaseHelper.instance.ekspor();
+
+  Future<bool> imporData(String teks) async {
+    try {
+      await DatabaseHelper.instance.impor(teks);
+    } catch (_) {
+      return false;
+    }
+    await init(); // muat ulang profil dan catatan
+    return true;
   }
 
   // ---------- Tampilan (terang / gelap / ikuti sistem)

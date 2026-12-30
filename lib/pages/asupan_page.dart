@@ -6,8 +6,12 @@ import '../models/asupan.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/helper.dart';
+import '../widgets/angka_naik.dart';
+import '../widgets/animasi_grafik.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/cincin_kalori.dart';
+import '../widgets/dialog_edit_asupan.dart';
+import '../widgets/dialog_makanan_sendiri.dart';
 import '../widgets/input_dekor.dart';
 import '../widgets/parallax_header.dart';
 
@@ -82,7 +86,15 @@ class _AsupanPageState extends State<AsupanPage> {
     await AppState.instance.hapusAsupan(a.id!);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${a.nama} dihapus')),
+      SnackBar(
+        content: Text('${a.nama} dihapus'),
+        persist: false, // tetap hilang sendiri walau ada tombol
+        // Urungkan: simpan lagi data yang sama
+        action: SnackBarAction(
+          label: 'Urungkan',
+          onPressed: () => AppState.instance.simpanAsupan(a),
+        ),
+      ),
     );
   }
 
@@ -140,9 +152,11 @@ class _AsupanPageState extends State<AsupanPage> {
       tengah = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            fmtInt(total.round()),
-            style: GoogleFonts.plusJakartaSans(fontSize: 28, fontWeight: FontWeight.w800),
+          AngkaNaik(
+            nilai: total.round(),
+            ikutPemicu: true,
+            durasi: AnimasiGrafik.durasi,
+            gaya: GoogleFonts.plusJakartaSans(fontSize: 28, fontWeight: FontWeight.w800),
           ),
           Text(
             'kkal terpakai',
@@ -159,9 +173,11 @@ class _AsupanPageState extends State<AsupanPage> {
             lebih ? 'Lebih' : 'Sisa',
             style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Palet.redup),
           ),
-          Text(
-            fmtInt(sisa.abs()),
-            style: GoogleFonts.plusJakartaSans(
+          AngkaNaik(
+            nilai: sisa.abs(),
+            ikutPemicu: true,
+            durasi: AnimasiGrafik.durasi,
+            gaya: GoogleFonts.plusJakartaSans(
               fontSize: 30,
               fontWeight: FontWeight.w800,
               color: lebih ? warna : null,
@@ -350,6 +366,11 @@ class _AsupanPageState extends State<AsupanPage> {
                       ),
                     ),
                     IconButton(
+                      onPressed: () => editAsupan(context, a),
+                      icon: Icon(Icons.edit_outlined, size: 20, color: Palet.samar),
+                      tooltip: 'Ubah ${a.nama}',
+                    ),
+                    IconButton(
                       onPressed: () => _hapus(a),
                       icon: Icon(Icons.delete_outline, size: 20, color: Palet.samar),
                       tooltip: 'Hapus ${a.nama}',
@@ -524,6 +545,19 @@ class _PilihMakananState extends State<_PilihMakanan> {
     if (mounted) Navigator.pop(context, p.nama);
   }
 
+  // Makanan yang tidak ada di daftar: diisi manual lalu disimpan
+  Future<void> _tambahSendiri() async {
+    final a = await isiMakananSendiri(
+      context,
+      profilId: widget.profilId,
+      tanggal: widget.tanggal,
+      waktu: widget.waktu,
+    );
+    if (a == null || !mounted) return;
+    await AppState.instance.simpanAsupan(a);
+    if (mounted) Navigator.pop(context, a.nama);
+  }
+
   Widget _barisFilter() {
     final kunci = ['semua', ..._namaKelompok.keys];
     return SizedBox(
@@ -652,7 +686,11 @@ class _PilihMakananState extends State<_PilihMakanan> {
             ),
           ),
           _barisFilter(),
-          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: _tambahSendiri,
+            icon: const Icon(Icons.edit_note),
+            label: const Text('Tidak ada di daftar? Isi sendiri'),
+          ),
           Expanded(
             child: hasil.isEmpty
                 ? Center(
