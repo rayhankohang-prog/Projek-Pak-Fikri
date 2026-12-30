@@ -8,6 +8,8 @@ import 'info_makanan.dart';
 import 'mesin_chat.dart';
 
 const _kunci = String.fromEnvironment('GEMINI_API_KEY');
+// Diisi saat build web di Vercel: permintaan lewat server, tanpa kunci di browser
+const _proxy = String.fromEnvironment('GEMINI_PROXY');
 const _model = String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-3.5-flash-lite');
 
 class MesinHibrid implements MesinChat {
@@ -46,7 +48,7 @@ class MesinHibrid implements MesinChat {
     final lokal = await _aturan.jawab(masukan, k);
 
     // Mode anak dan pertanyaan medis tetap memakai aturan yang sudah dibatasi
-    final pakaiLokal = t.isEmpty || kunci.isEmpty || k.anak || MesinAturan.medis(t) || _cukupLokal(t, k);
+    final pakaiLokal = t.isEmpty || (kunci.isEmpty && _proxy.isEmpty) || k.anak || MesinAturan.medis(t) || _cukupLokal(t, k);
     if (pakaiLokal) {
       _catat(masukan, lokal.teks);
       return lokal;
@@ -106,8 +108,13 @@ class MesinHibrid implements MesinChat {
   Future<String> _tanyaModel(String masukan, KonteksChat k) async {
     final res = await _klien
         .post(
-          Uri.https('generativelanguage.googleapis.com', '/v1beta/models/$_model:generateContent'),
-          headers: {'x-goog-api-key': kunci, 'Content-Type': 'application/json'},
+          _proxy.isNotEmpty
+              ? Uri.base.resolve(_proxy)
+              : Uri.https('generativelanguage.googleapis.com', '/v1beta/models/$_model:generateContent'),
+          headers: {
+            if (_proxy.isEmpty) 'x-goog-api-key': kunci,
+            'Content-Type': 'application/json',
+          },
           body: jsonEncode({
             'system_instruction': {'parts': [{'text': _instruksi(k)}]},
             'contents': [
