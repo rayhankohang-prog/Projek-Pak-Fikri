@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:perhitungan_bmi/chat/info_makanan.dart';
 import 'package:perhitungan_bmi/chat/mesin_chat.dart';
 import 'package:perhitungan_bmi/chat/susun_menu.dart';
 import 'package:perhitungan_bmi/data/tkpi_pangan.dart';
@@ -8,6 +9,7 @@ import 'package:perhitungan_bmi/models/catatan.dart';
 import 'package:perhitungan_bmi/models/profil.dart';
 import 'package:perhitungan_bmi/utils/gizi_anak.dart';
 import 'package:perhitungan_bmi/utils/helper.dart';
+import 'package:perhitungan_bmi/utils/proyeksi.dart';
 
 void main() {
   test('BMI 70 kg / 170 cm = 24,2 (Normal)', () {
@@ -131,6 +133,30 @@ void main() {
           beratSekarang: 90, tinggiCm: 170, program: 'Diet', kgPerMinggu: -5 / 22, minggu: 48);
       expect(h.minggu, 24);
       expect(h.perubahanKg, closeTo(-5.45, 0.01));
+    });
+
+    test('BMI sudah di batas: pesan jelas, bukan "minggu ke-0"', () {
+      final diet = Kalkulator.hitungProyeksi(
+          beratSekarang: 53, tinggiCm: 170, program: 'Diet', kgPerMinggu: -5 / 11, minggu: 12);
+      expect(diet.minggu, 0);
+      expect(diet.peringatan.any((w) => w.contains('tidak disarankan')), true);
+      expect(diet.peringatan.any((w) => w.contains('minggu ke-0')), false);
+      final bulking = Kalkulator.hitungProyeksi(
+          beratSekarang: 73, tinggiCm: 170, program: 'Bulking', kgPerMinggu: 5 / 11, minggu: 12);
+      expect(bulking.minggu, 0);
+      expect(bulking.peringatan.any((w) => w.contains('tidak disarankan')), true);
+    });
+
+    test('Minggu menuju target: satu sumber hitungan', () {
+      expect(mingguMenujuTarget(beratSekarang: 80, targetBerat: 75, kgPerMinggu: -0.5), 10);
+      expect(mingguMenujuTarget(beratSekarang: 60, targetBerat: 62, kgPerMinggu: 0.45), 5);
+      // berlawanan arah atau laju nol -> null
+      expect(mingguMenujuTarget(beratSekarang: 80, targetBerat: 85, kgPerMinggu: -0.5), isNull);
+      expect(mingguMenujuTarget(beratSekarang: 80, targetBerat: 75, kgPerMinggu: 0), isNull);
+      // proyeksi memakai angka yang sama
+      final h = Kalkulator.hitungProyeksi(
+          beratSekarang: 80, tinggiCm: 170, program: 'Diet', kgPerMinggu: -0.5, minggu: 12, targetBerat: 75);
+      expect(h.mingguKeTarget, 10);
     });
 
     test('Pertahankan tanpa proyeksi', () {
@@ -349,6 +375,56 @@ void main() {
       final r = await mesin().jawab('tips diet aman', KonteksChat(profil: kurus, terbaru: c));
       expect(r.teks.contains('tidak disarankan'), true);
     });
+  });
+
+  group('Kalori makanan jadi', () {
+    String? tanya(String t, {bool anak = false}) => jawabInfoMakanan(t, anak: anak);
+
+    test('Ayam geprek dan dimsum bisa dijawab', () {
+      expect(tanya('kalori ayam geprek berapa bos'), contains('300-400 kkal'));
+      expect(tanya('kalori dimsum'), contains('50 kkal'));
+      expect(tanya('dimsum berapa bos'), contains('50 kkal'));
+    });
+
+    test('Jumlah dan berat ikut dihitung', () {
+      expect(tanya('kalori 5 dimsum'), contains('250 kkal'));
+      expect(tanya('kalori rendang 150 gram'), contains('290 kkal'));
+    });
+
+    test('Nasi goreng tidak terbaca sebagai nasi putih', () {
+      final r = tanya('kalori nasi goreng')!;
+      expect(r, contains('Nasi goreng'));
+      expect(r.contains('Nasi putih'), false);
+    });
+
+    test('Dua makanan sekaligus', () {
+      final r = tanya('kalori ayam geprek sama nasi putih')!;
+      expect(r, contains('Ayam geprek'));
+      expect(r, contains('Nasi putih'));
+    });
+
+    test('Bahan dasar tetap dari TKPI, yang belum ada tetap jujur', () {
+      expect(tanya('kalori tempe'), contains('201 kkal'));
+      expect(tanya('kalori tempe goreng'), contains('350 kkal'));
+      expect(tanya('kalori telur goreng'), contains('belum ada'));
+      expect(tanya('kalori croissant'), contains('belum ada'));
+    });
+
+    test('Mode anak tanpa angka, dan bukan pertanyaan gizi dilewati', () {
+      expect(tanya('kalori dimsum', anak: true)!.contains('kkal'), false);
+      expect(tanya('ide menu sehari'), isNull);
+      expect(tanya('target kalori saya'), isNull);
+    });
+  });
+
+  test('Lanjutan goreng/kukus dipahami tanpa internet', () async {
+    final m = MesinAturan();
+    final k = KonteksChat(
+        profil: Profil(id: 9, nama: 'Uji', gender: 'Laki-laki', usia: 20, tinggi: 170, aktivitas: 'Sedang'),
+        terbaru: null);
+    await m.jawab('berapa kalori dimsum?', k);
+    final r = await m.jawab('apakah sama jika disteam/goreng?', k);
+    expect(r.teks.contains('Tidak sama'), true);
   });
 
   group('Tanggal dan urutan catatan', () {

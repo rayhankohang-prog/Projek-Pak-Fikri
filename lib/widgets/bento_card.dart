@@ -64,7 +64,7 @@ class BentoStat extends StatelessWidget {
     final redup = textColor == null ? Palet.redup : textColor!.withAlpha(200);
     return BentoCard(
       color: color,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -85,15 +85,18 @@ class BentoStat extends StatelessWidget {
               ),
             ],
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: utama,
+          // Flexible: angka mengecil bila ruang sempit, bukan meluber
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: utama,
+                ),
               ),
             ),
           ),

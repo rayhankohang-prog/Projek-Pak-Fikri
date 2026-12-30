@@ -4,6 +4,7 @@ import '../models/catatan.dart';
 import '../models/profil.dart';
 import '../state/app_state.dart';
 import '../utils/helper.dart';
+import '../utils/proyeksi.dart';
 import '../widgets/asisten_kartu.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/input_dekor.dart';
@@ -217,10 +218,13 @@ class _ProgramBodyState extends State<_ProgramBody> {
 
   String _estimasi(HasilProgram h) {
     final t = _targetBerat;
-    if (t == null || h.kgPerMinggu == 0) return '-';
-    final minggu = (t - widget.catatan.berat) / h.kgPerMinggu;
-    if (minggu <= 0) return '-';
-    return '${minggu.ceil()} minggu';
+    if (t == null) return '-';
+    final minggu = mingguMenujuTarget(
+      beratSekarang: widget.catatan.berat,
+      targetBerat: t,
+      kgPerMinggu: h.kgPerMinggu,
+    );
+    return minggu == null ? '-' : '$minggu minggu';
   }
 
   @override
@@ -248,6 +252,20 @@ class _ProgramBodyState extends State<_ProgramBody> {
         peringatan.add('Target berat lebih rendah dari berat sekarang, tidak sejalan dengan program Bulking.');
       }
     }
+
+    // Satu daftar peringatan untuk seluruh halaman (program, target, dan proyeksi durasi)
+    final d = _durasi;
+    if (_program != 'Pertahankan' && d != null) {
+      peringatan.addAll(Kalkulator.hitungProyeksi(
+        beratSekarang: c.berat,
+        tinggiCm: c.tinggi,
+        program: _program,
+        kgPerMinggu: h.kgPerMinggu,
+        minggu: d,
+        targetBerat: _targetBerat,
+      ).peringatan);
+    }
+    final semuaPeringatan = peringatan.toSet().toList();
 
     final adjTeks = h.penyesuaian == 0
         ? 'Sama dengan kebutuhan harian'
@@ -286,87 +304,39 @@ class _ProgramBodyState extends State<_ProgramBody> {
               );
             }).toList(),
           ),
-          ProyeksiProgram(
-            program: _program,
-            berat: c.berat,
-            tinggi: c.tinggi,
-            kgPerMinggu: h.kgPerMinggu,
-            targetBerat: _targetBerat,
-            durasi: _durasi,
-            mulai: _mulai,
-            onDurasi: _pilihDurasi,
-            onMulai: _mulaiHariIni,
-          ),
         ],
         const SizedBox(height: 18),
         SizedBox(
-          height: 196,
+          height: 92,
+          child: BentoStat(
+            icon: Icons.local_fire_department_outlined,
+            label: 'Target kalori harian',
+            value: '${fmtInt(h.target)} kkal',
+            sub: adjTeks,
+            color: cs.primary,
+            textColor: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 92,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                flex: 3,
-                child: BentoCard(
-                  color: cs.primary,
-                  borderColor: cs.primary,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Target kalori harian',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          color: Colors.white.withAlpha(215),
-                        ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '${fmtInt(h.target)} kkal',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 34,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        adjTeks,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          height: 1.4,
-                          color: Colors.white.withAlpha(215),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: BentoStat(
+                  icon: Icons.show_chart,
+                  label: 'Per minggu',
+                  value: kgTeks,
+                  sub: 'perkiraan',
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                flex: 2,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: BentoStat(
-                        icon: Icons.show_chart,
-                        label: 'Per minggu',
-                        value: kgTeks,
-                        sub: 'perkiraan',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: BentoStat(
-                        icon: Icons.schedule,
-                        label: 'Menuju target',
-                        value: _estimasi(h),
-                        sub: _targetBerat == null ? 'isi target berat' : null,
-                      ),
-                    ),
-                  ],
+                child: BentoStat(
+                  icon: Icons.schedule,
+                  label: 'Menuju target',
+                  value: _estimasi(h),
+                  sub: _targetBerat == null ? 'isi target berat' : null,
                 ),
               ),
             ],
@@ -412,7 +382,20 @@ class _ProgramBodyState extends State<_ProgramBody> {
             ],
           ),
         ),
-        for (final w in peringatan) ...[
+        if (_program != 'Pertahankan')
+          ProyeksiProgram(
+            program: _program,
+            berat: c.berat,
+            tinggi: c.tinggi,
+            kgPerMinggu: h.kgPerMinggu,
+            targetBerat: _targetBerat,
+            durasi: _durasi,
+            mulai: _mulai,
+            onDurasi: _pilihDurasi,
+            onMulai: _mulaiHariIni,
+            denganPeringatan: false,
+          ),
+        for (final w in semuaPeringatan) ...[
           const SizedBox(height: 12),
           BentoCard(
             color: Palet.peringatanLatar,

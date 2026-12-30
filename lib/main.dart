@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'chat/mesin_hibrid.dart';
 import 'pages/home_shell.dart';
 import 'pages/welcome_page.dart';
 import 'state/app_state.dart';
@@ -8,7 +11,19 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppState.instance.init();
+  await _muatKunci();
   runApp(const MyApp());
+}
+
+// Membaca kunci Gemini. Bila gagal, chat tetap jalan dengan data lokal.
+Future<void> _muatKunci() async {
+  try {
+    final isi = jsonDecode(await rootBundle.loadString('kunci.json'));
+    final kunci = (isi['GEMINI_API_KEY'] as String? ?? '').trim();
+    if (kunci.isNotEmpty) MesinHibrid.kunciBawaan = kunci;
+  } catch (e) {
+    debugPrint('kunci.json tidak terbaca: $e');
+  }
 }
 
 class MyApp extends StatelessWidget {

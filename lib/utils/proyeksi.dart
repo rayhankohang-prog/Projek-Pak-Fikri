@@ -22,6 +22,19 @@ const double bmiMinDiet = 18.5;
 // Ini batas konservatif buatan sendiri (batas atas BMI normal).
 const double bmiMaksBulking = 24.9;
 
+// Minggu yang dibutuhkan untuk mencapai target berat pada laju tertentu.
+// Null bila target kosong, laju nol, atau target berlawanan arah dengan program.
+// Dipakai bersama oleh kartu "Menuju target" dan kartu proyeksi supaya angkanya selalu sama.
+int? mingguMenujuTarget({
+  required double beratSekarang,
+  required double targetBerat,
+  required double kgPerMinggu,
+}) {
+  if (kgPerMinggu == 0) return null;
+  final minggu = (targetBerat - beratSekarang) / kgPerMinggu;
+  return minggu > 0 ? minggu.ceil() : null;
+}
+
 class HasilProyeksi {
   final int minggu; // minggu yang benar-benar dihitung
   final double perubahanKg;
@@ -71,9 +84,16 @@ HasilProyeksi proyeksikan({
   final laju = kgPerMinggu.abs();
   if (laju > 0 && laju * efektif > ruang) {
     efektif = ruang <= 0 ? 0 : (ruang / laju).floor();
-    peringatan.add(diet
-        ? 'Proyeksi dipotong di minggu ke-$efektif agar BMI tidak turun di bawah 18,5.'
-        : 'Proyeksi dipotong di minggu ke-$efektif agar BMI tidak melewati 24,9.');
+    if (efektif == 0) {
+      // BMI sudah di batas atau sangat dekat dengannya, jadi tidak ada ruang untuk program
+      peringatan.add(diet
+          ? 'Program diet tidak disarankan karena BMI kamu sudah berada di batas bawah normal (18,5) atau sangat dekat dengannya.'
+          : 'Program bulking tidak disarankan karena BMI kamu sudah berada di batas atas normal (24,9) atau sangat dekat dengannya.');
+    } else {
+      peringatan.add(diet
+          ? 'Proyeksi dipotong di minggu ke-$efektif agar BMI tidak turun di bawah 18,5.'
+          : 'Proyeksi dipotong di minggu ke-$efektif agar BMI tidak melewati 24,9.');
+    }
   }
 
   final perubahan = kgPerMinggu * efektif;
@@ -91,10 +111,11 @@ HasilProyeksi proyeksikan({
     if (bmiTarget < bmiMinDiet - 0.001 || bmiTarget > bmiMaksBulking + 0.001) {
       peringatan.add('Target berat membuat BMI di luar rentang 18,5 - 24,9.');
     }
-    final selisih = targetBerat - beratSekarang;
-    if (kgPerMinggu != 0 && selisih / kgPerMinggu > 0) {
-      keTarget = (selisih / kgPerMinggu).ceil();
-    }
+    keTarget = mingguMenujuTarget(
+      beratSekarang: beratSekarang,
+      targetBerat: targetBerat,
+      kgPerMinggu: kgPerMinggu,
+    );
   }
 
   return HasilProyeksi(

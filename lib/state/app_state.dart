@@ -22,7 +22,7 @@ class AppState extends ChangeNotifier {
   Profil? aktif;
   List<Catatan> catatan = [];
   List<Asupan> asupan = [];
-  ThemeMode tema = ThemeMode.system;
+  ThemeMode tema = ThemeMode.light; // bawaan: terang
 
   Catatan? get terbaru => catatan.isEmpty ? null : catatan.first;
 
@@ -38,8 +38,11 @@ class AppState extends ChangeNotifier {
       case 'gelap':
         tema = ThemeMode.dark;
         break;
-      default:
+      case 'sistem':
         tema = ThemeMode.system;
+        break;
+      default:
+        tema = ThemeMode.light;
     }
     if (profil.isNotEmpty) {
       aktif = profil.firstWhere((p) => p.id == idAktif, orElse: () => profil.first);

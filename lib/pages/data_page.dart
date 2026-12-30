@@ -72,11 +72,10 @@ class _DataPageState extends State<DataPage> {
       child: Column(
         children: [
           SizedBox(
-            height: 176,
+            height: 92,
             child: Row(
               children: [
                 Expanded(
-                  flex: 3,
                   child: BentoStat(
                     icon: Icons.monitor_weight_outlined,
                     label: anak ? 'IMT terbaru' : 'BMI terbaru',
@@ -86,37 +85,30 @@ class _DataPageState extends State<DataPage> {
                     textColor: Colors.white,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: BentoStat(
-                          icon: Icons.list_alt,
-                          label: 'Total catatan',
-                          value: '${semua.length}',
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: BentoStat(
-                          icon: Icons.analytics_outlined,
-                          label: anak ? 'Rata-rata IMT' : 'Rata-rata BMI',
-                          value: rata,
-                        ),
-                      ),
-                    ],
+                  child: BentoStat(
+                    icon: Icons.analytics_outlined,
+                    label: anak ? 'Rata-rata IMT' : 'Rata-rata BMI',
+                    value: rata,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           SizedBox(
-            height: 100,
+            height: 92,
             child: Row(
               children: [
+                Expanded(
+                  child: BentoStat(
+                    icon: Icons.list_alt,
+                    label: 'Total catatan',
+                    value: '${semua.length}',
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: BentoStat(
                     icon: Icons.swap_vert,
@@ -125,23 +117,25 @@ class _DataPageState extends State<DataPage> {
                     sub: perubahanSub,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: (!kosong && semua.first.anak)
-                      ? BentoStat(
-                          icon: Icons.fact_check_outlined,
-                          label: 'Status terbaru',
-                          value: semua.first.kategori,
-                          sub: 'z-score ${fmtZ(semua.first.zscore ?? 0)}',
-                        )
-                      : BentoStat(
-                          icon: Icons.local_fire_department_outlined,
-                          label: 'Kalori terbaru',
-                          value: kosong ? '-' : '${fmtInt(semua.first.kalori)} kkal',
-                        ),
-                ),
               ],
             ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 92,
+            width: double.infinity,
+            child: (!kosong && semua.first.anak)
+                ? BentoStat(
+                    icon: Icons.fact_check_outlined,
+                    label: 'Status terbaru',
+                    value: semua.first.kategori,
+                    sub: 'z-score ${fmtZ(semua.first.zscore ?? 0)}',
+                  )
+                : BentoStat(
+                    icon: Icons.local_fire_department_outlined,
+                    label: 'Kalori terbaru',
+                    value: kosong ? '-' : '${fmtInt(semua.first.kalori)} kkal',
+                  ),
           ),
         ],
       ),

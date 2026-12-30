@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   google_fonts: ^6.2.1
+  http: ^1.2.0
   sqflite: ^2.3.3
   path: ^1.9.0
   shared_preferences: ^2.2.3
@@ -27,3 +28,4 @@ flutter:
   # sama tanpa internet. google_fonts otomatis memakainya dari folder ini.
   assets:
     - google_fonts/
+    - kunci.json

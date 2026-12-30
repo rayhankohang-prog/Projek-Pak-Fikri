@@ -3,6 +3,8 @@ import '../data/tkpi_pangan.dart';
 import '../models/catatan.dart';
 import '../models/profil.dart';
 import '../utils/helper.dart';
+import 'info_makanan.dart';
+import 'model_intent.dart';
 import 'susun_menu.dart';
 
 class PesanChat {
@@ -36,6 +38,9 @@ class MesinAturan implements MesinChat {
   static const saranDewasa = [
     'Ide menu sehari',
     'Target kalori saya',
+    'Kalori nasi putih',
+    'Kalori ayam geprek',
+    'Kalori dimsum',
     'Sumber protein',
     'Camilan sehat',
     'Air minum',
@@ -62,6 +67,11 @@ class MesinAturan implements MesinChat {
 
   static bool _memuat(String t, List<String> kata) => kata.any((k) => t.contains(k));
 
+  static bool medis(String t) => _memuat(t, _kataMedis);
+
+  // Makanan jadi yang terakhir ditanyakan, untuk pertanyaan lanjutan
+  List<String> _terakhir = const [];
+
   List<String> _saran(KonteksChat k) => k.anak ? saranAnak : saranDewasa;
 
   @override
@@ -78,8 +88,46 @@ class MesinAturan implements MesinChat {
     final t = masukan.toLowerCase().trim();
     if (t.isEmpty) return sambutan(k);
     if (_memuat(t, _kataMedis)) return _medis(k);
-    return k.anak ? _jawabAnak(t, k) : _jawabDewasa(t, k);
+    final disebut = cariMakananJadi(t).hasil;
+    if (disebut.isNotEmpty) {
+      _terakhir = [for (final x in disebut) x.nama];
+    } else if (!k.anak && _terakhir.isNotEmpty && RegExp(r'goreng|kukus|steam|rebus').hasMatch(t) && cariPangan(t).isEmpty) {
+      return PesanChat(
+        'Tidak sama. Yang digoreng menyerap minyak, jadi kalorinya lebih tinggi daripada yang dikukus atau direbus. '
+        'Angka ${_terakhir.join(', ')} yang tadi belum dibedakan per cara masak, jadi anggap versi goreng lebih tinggi.',
+        saran: _saran(k),
+      );
+    }
+    final info = jawabInfoMakanan(t, anak: k.anak);
+    if (info != null) return PesanChat(info, saran: _saran(k));
+    // Model menebak maksud, lalu diteruskan ke aturan lewat kata kuncinya.
+    // Bila model ragu, teks asli yang dipakai.
+    final maksud = tebakMaksud(t).maksud;
+    if (maksud == 'sapaan') return sambutan(k);
+    final kunci = _kataKunci[maksud] ?? t;
+    if (!k.anak) return _jawabDewasa(kunci, k);
+    // Anak: soal berat badan tetap diarahkan ke tenaga kesehatan
+    return _jawabAnak(_memuat(t, _kataBerat) ? t : kunci, k);
   }
+
+  static const _kataKunci = {
+    'menu': 'menu',
+    'target': 'target',
+    'protein': 'protein',
+    'camilan': 'camilan',
+    'minum': 'minum',
+    'batas': 'gula',
+    'piring': 'piring',
+    'diet': 'diet',
+    'bulking': 'bulking',
+    'sayur': 'sayur',
+    'periksa': 'dokter',
+  };
+
+  static const _kataBerat = [
+    'diet', 'bulking', 'turun', 'naik', 'kurus', 'gemuk', 'obesitas',
+    'langsing', 'otot', 'berat',
+  ];
 
   // ---------------------------------------------------------------- umum
   PesanChat _medis(KonteksChat k) {

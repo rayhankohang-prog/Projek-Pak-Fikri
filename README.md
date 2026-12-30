@@ -38,7 +38,16 @@ Balita (di bawah 5 tahun) belum didukung.
 - Diet saat BMI kurus, dan bulking saat BMI gemuk/obesitas, diberi peringatan
 - Perubahan berat lebih dari 1 kg per minggu diberi peringatan
 
+## Model AI (opsional)
+Pertanyaan bebas diteruskan ke Gemini API. Buat kunci di https://aistudio.google.com/apikey, simpan di
+`kunci.json` pada folder proyek: `{"GEMINI_API_KEY": "kuncimu"}`, lalu jalankan
+`flutter run`. File `kunci.json` wajib ada saat build (boleh berisi `{}` bila tanpa AI), dan ikut tertanam di aplikasi.
+Tanpa kunci, chat tetap berjalan dengan aturan lokal. Pertanyaan dan data BMI dikirim ke Google.
+
 ## Data asisten gizi
+- Makanan jadi (`lib/data/makanan_jadi.dart`): sebagian dari TKPI (per 100 gram). Yang tidak ada di TKPI
+  (ayam geprek, dimsum, seblak, dan lain-lain) memakai perkiraan per porsi dari Hello Sehat, Halodoc,
+  Alodokter, IDN Times, dan Hipwee; bukan data resmi.
 - Nilai gizi makanan dari Tabel Komposisi Pangan Indonesia (TKPI) Kemenkes, lewat transkripsi
   github.com/mikhakhaldea/tkpisqlite (MIT) yang sudah dicocokkan dengan angka TKPI dari sumber lain.
 - Pedoman Isi Piringku (Kemenkes): separuh piring sayur dan buah, 8 gelas air per hari, batas gula 4 sdm, garam 1 sdt, lemak 5 sdm.

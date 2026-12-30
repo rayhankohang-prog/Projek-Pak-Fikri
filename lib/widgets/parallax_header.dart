@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // Header dengan latar parallax: latar bergerak lebih lambat dari isi saat discroll
@@ -25,6 +26,8 @@ class ParallaxHeader extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return SliverAppBar(
       pinned: true,
+      // Header hijau: ikon status bar selalu putih
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       expandedHeight: 210,
       backgroundColor: cs.primary,
       foregroundColor: Colors.white,

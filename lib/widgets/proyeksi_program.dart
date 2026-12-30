@@ -16,6 +16,8 @@ class ProyeksiProgram extends StatelessWidget {
   final DateTime? mulai;
   final ValueChanged<int> onDurasi;
   final VoidCallback onMulai;
+  // false bila halaman induk sudah menampilkan semua peringatan di satu tempat
+  final bool denganPeringatan;
 
   const ProyeksiProgram({
     super.key,
@@ -28,6 +30,7 @@ class ProyeksiProgram extends StatelessWidget {
     required this.mulai,
     required this.onDurasi,
     required this.onMulai,
+    this.denganPeringatan = true,
   });
 
   Widget _baris(String label, String nilai) => Padding(
@@ -113,15 +116,20 @@ class ProyeksiProgram extends StatelessWidget {
                 padding: EdgeInsets.only(top: 10),
                 child: Text('Di akhir tahap 1, evaluasi dulu sebelum lanjut ke tahap 2.'),
               ),
-            if (keTarget != null && keTarget > h.minggu)
+            // Angka minggunya ada di kartu "Menuju target"; di sini hanya hubungannya dengan durasi
+            if (keTarget != null)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text('Untuk mencapai target, butuh sekitar $keTarget minggu.'),
+                child: Text(keTarget <= h.minggu
+                    ? 'Target berat tercapai dalam durasi ini.'
+                    : keTarget > maksMingguTahap
+                        ? 'Target butuh lebih dari satu tahap (24 minggu). Evaluasi di akhir tahap sebelum lanjut.'
+                        : 'Target belum tercapai dalam durasi ini. Pilih durasi yang lebih panjang.'),
               ),
           ],
         ),
       ),
-      for (final w in h.peringatan) _peringatan(w),
+      if (denganPeringatan) for (final w in h.peringatan) _peringatan(w),
       const SizedBox(height: 12),
       if (mulai == null)
         FilledButton(onPressed: onMulai, child: const Text('Mulai program hari ini'))

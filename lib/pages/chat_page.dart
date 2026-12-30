@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../chat/mesin_chat.dart';
+import '../chat/mesin_hibrid.dart';
 import '../state/app_state.dart';
 import '../widgets/input_dekor.dart';
 import '../theme/app_theme.dart';
@@ -16,7 +17,7 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
-  late final MesinChat _mesin = widget.mesin ?? MesinAturan();
+  late final MesinChat _mesin = widget.mesin ?? MesinHibrid();
   final List<PesanChat> _pesan = [];
   final _ctrl = TextEditingController();
   final _scroll = ScrollController();
@@ -62,7 +63,6 @@ class _ChatPageState extends State<ChatPage> {
     _ctrl.clear();
     _gulung();
     final jawaban = await _mesin.jawab(t, _konteks);
-    await Future.delayed(const Duration(milliseconds: 350));
     if (!mounted) return;
     setState(() {
       _pesan.add(jawaban);
@@ -114,7 +114,7 @@ class _ChatPageState extends State<ChatPage> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Palet.permukaan,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Palet.tepi),
         ),
@@ -181,7 +181,7 @@ class _ChatPageState extends State<ChatPage> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'Informasi gizi umum dari data TKPI dan pedoman Kemenkes. Bukan pengganti tenaga kesehatan.',
+                'Informasi gizi umum dari data TKPI, pedoman Kemenkes, perkiraan, dan AI (bisa keliru). Bukan pengganti tenaga kesehatan.',
                 style: GoogleFonts.plusJakartaSans(fontSize: 11, height: 1.4, color: Palet.redup),
               ),
             ),

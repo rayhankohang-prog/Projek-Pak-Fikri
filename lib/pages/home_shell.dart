@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../widgets/animasi_grafik.dart';
 import '../widgets/glass_nav_bar.dart';
+import '../widgets/tombol_chat.dart';
 import 'asupan_page.dart';
 import 'beranda_page.dart';
 import 'data_page.dart';
@@ -48,7 +49,17 @@ class _HomeShellState extends State<HomeShell> {
 
         return Scaffold(
           extendBody: true,
-          body: IndexedStack(index: _index, children: halaman),
+          // Tombol chat melayang di atas semua menu, disembunyikan saat keyboard muncul
+          body: Builder(
+            builder: (context) => Stack(
+              children: [
+                Positioned.fill(child: IndexedStack(index: _index, children: halaman)),
+                if (AppState.instance.aktif != null &&
+                    MediaQuery.of(context).viewInsets.bottom == 0)
+                  const Positioned.fill(child: TombolChat()),
+              ],
+            ),
+          ),
           bottomNavigationBar: GlassNavBar(
             index: _index,
             onTap: _ke,
